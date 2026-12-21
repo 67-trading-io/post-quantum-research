@@ -24,12 +24,11 @@ A two-party experimental implementation has been developed and tested for functi
 
 Formal security analysis remains in progress. A complete security proof in the Quantum Random Oracle Model (QROM) has not yet been established.
 
-This repository documents the research objectives, experimental results, limitations, and related work.
+This repository documents the research objectives and related work.
 
 ## Documentation
 
 - [Research objectives](docs/RESEARCH-OBJECTIVES.md)
-- [Research status](docs/RESEARCH-STATUS.md)
 - [Related work](docs/RELATED-WORK.md)
 
 ## Research notice
