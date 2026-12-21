@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Kong Solutions EDPK
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # 67 Post-Quantum Research
 
 Research on post-quantum threshold signatures, distributed key generation, and formal cryptographic verification.
@@ -30,3 +35,9 @@ This repository documents the research objectives, experimental results, limitat
 ## Research notice
 
 This work is experimental. It is not intended for production use or the protection of real funds.
+
+## License
+
+This project is licensed under the [Apache License, Version 2.0](LICENSE).
+
+Copyright (c) 2026 Kong Solutions EDPK.
