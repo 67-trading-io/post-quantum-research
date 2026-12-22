@@ -81,9 +81,7 @@ We compared all 3,898 bytes with both the transaction response and the entry in 
 | Is the signature valid for this exact transfer? | Reconstruct the message, derive the address and verify ML-DSA-44 offline. |
 | Did edgenet include the transfer? | Query the finalized transaction and block while the cluster retains them. The saved responses are records from our RPC endpoint. |
 | Did U and S jointly sign? | The process description and counters are our observations. The package contains no independent process attestation or signing implementation. |
-| Could a malicious participant compromise the scheme? | This experiment does not answer that question. |
 
-The two processes shared a trusted host. We did not test independent devices, an adversarial transport or loss of one participant. Formal security analysis remains in progress, including the quantum random oracle model. This experiment provides no assurance for production custody.
 
 ## Implementation and references
 
