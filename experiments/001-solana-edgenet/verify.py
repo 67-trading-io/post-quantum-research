@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent / "evidence"
 GENESIS = "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk"
 TXID = "ee89f6a38b90b545513fca7a906a196c8f3ad0d6b49a9de8d123ec66493888d9"
 SLOT = 1906999
+BLOCK_TIME = 1797898706
 CONFIG = {
     "commitment": "finalized",
     "encoding": "base64",
@@ -111,6 +112,13 @@ def check_tx(tx, w):
     )
 
 
+def check_block_time(t, tx, block):
+    times = (t.get("block_time"), tx.get("blockTime"), block.get("blockTime"))
+    require(
+        all(type(value) is int and value == BLOCK_TIME for value in times), "block time"
+    )
+
+
 def offline():
     files = read_bundle()
     t = json.loads(files["transaction.json"])
@@ -124,17 +132,45 @@ def offline():
     require(t["amount_lamports"] == 2000000 and t["fee_lamports"] == 5000, "amounts")
     entries = json.loads(files["rpc.json"])
 
-    def result(method):
-        return next(e["reply"]["result"] for e in entries if e["method"] == method)
+    def result(method, options=None):
+        calls = [e for e in entries if e["method"] == method]
+        require(len(calls) == 1, f"expected one {method} record")
+        call = calls[0]
+        if options is not None:
+            # JSON distinguishes true/false from 1/0, unlike Python equality.
+            expected = ["@transaction", options]
+            require(
+                json.dumps(call.get("params"), sort_keys=True)
+                == json.dumps(expected, sort_keys=True),
+                f"{method} parameters",
+            )
+        return call["reply"]["result"]
 
     require(result("getGenesisHash") == t["genesis"] == GENESIS, "genesis")
     require(
         result("getLatestBlockhash")["value"]["blockhash"] == t["recent_blockhash"],
         "recent blockhash",
     )
+    simulation = result(
+        "simulateTransaction",
+        {
+            "commitment": "confirmed",
+            "encoding": "base64",
+            "sigVerify": True,
+            "replaceRecentBlockhash": False,
+        },
+    )
+    submission = result(
+        "sendTransaction",
+        {
+            "encoding": "base64",
+            "skipPreflight": False,
+            "preflightCommitment": "confirmed",
+            "maxRetries": 0,
+        },
+    )
     require(
-        result("simulateTransaction")["value"]["err"] is None
-        and result("sendTransaction") == TXID,
+        simulation["value"]["err"] is None and submission == TXID,
         "simulation or submission",
     )
     require(
@@ -147,11 +183,11 @@ def offline():
     require(
         tx["slot"] == block["slot"] == t["slot"] == SLOT
         and block["index"] == 0
-        and block["blockhash"] == t["blockhash"]
-        and block["blockTime"] == tx["blockTime"],
+        and block["blockhash"] == t["blockhash"],
         "block metadata",
     )
     check_tx(tx, w)
+    check_block_time(t, tx, block)
     check_tx(block["transaction"], w)
     balances = {
         e["params"][0]: e["reply"]["result"]
@@ -194,9 +230,10 @@ def online(w, t):
         "getBlock", [SLOT, dict(CONFIG, transactionDetails="full", rewards=False)]
     )
     require(
-        block["blockhash"] == t["blockhash"] and block["blockTime"] == tx["blockTime"],
+        block["blockhash"] == t["blockhash"],
         "network block",
     )
+    check_block_time(t, tx, block)
     check_tx(block["transactions"][0], w)
     print("PASS online: finalized transaction and block", SLOT, TXID)
 

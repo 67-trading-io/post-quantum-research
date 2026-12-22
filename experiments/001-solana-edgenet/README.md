@@ -25,7 +25,7 @@ Our earlier local tests used a custom authorization envelope. For this experimen
 
 The user process (U) launched the server process (S) on the same host. They exchanged public identity keys through inherited pipes and ran distributed key generation. Each retained its own share. The resulting 1,312-byte public key determined the fee payer address.
 
-We derived the System Program address using the UTF-8 bytes of `typed-signer`, scheme byte `0x01` and SHA-256 of the public key. The canonical bump was 255. Both processes used the raw 32-byte payer address as the FIPS 204 signing context.
+We derived the payer’s program-derived address (PDA) under the System Program using the UTF-8 bytes of `typed-signer`, the scheme byte `0x01` and the SHA-256 digest of the public key. The canonical bump was 255. Both processes used the raw 32-byte payer address as the FIPS 204 signing context.
 
 The driver obtained 10,000,000 test lamports from the edgenet faucet and fetched a recent blockhash. U and S signed the same 164-byte message. The run evaluated two candidate lanes in one batch. U recorded 11,778 outgoing protocol bytes during signing. This count excludes DKG and does not measure total traffic in both directions.
 
@@ -70,7 +70,7 @@ The 5,000-lamport difference is the fee. Separate balance queries at slots 1,907
 
 The first simulation returned `MaxLoadedAccountsDataSizeExceeded` with an empty transaction configuration. We did not submit that transaction. We generated fresh shares for the second run and set explicit limits of 100,000 compute units and 1,048,576 bytes of loaded account data.
 
-The second simulation passed with signature verification enabled. We called `sendTransaction` once with preflight enabled. The driver retrieved the finalized transaction, then stopped because it compared the hexadecimal RPC ID with a Base58 string. Both representations decode to the same 32 bytes. We corrected the comparison and completed the remaining checks using read-only queries. We did not resubmit.
+The second simulation passed with signature verification enabled. The record for this run contains one `sendTransaction` call with preflight enabled. The record cannot rule out submissions outside the capture. The driver retrieved the finalized transaction, then stopped because it compared the hexadecimal RPC ID with a Base58 string. Both representations decode to the same 32 bytes. We corrected the comparison and completed the remaining checks using read-only queries. We did not resubmit.
 
 We compared all 3,898 bytes with both the transaction response and the entry in the finalized block. OpenSSL 3.5.10 and Python cryptography accepted the signature with the payer address as context. The public tests include altered messages, a changed signature and incorrect contexts.
 

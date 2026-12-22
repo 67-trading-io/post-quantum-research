@@ -26,13 +26,15 @@ The first command reads only local files. A successful run prints `PASS offline`
 
 The verifier checks the SHA-256 manifest, reconstructs the transfer and verifies the signature with the raw payer address as context. It recomputes the transaction ID using BLAKE3 over the ASCII domain `solana-tx-message-v1` followed by the message. It checks the ID in hexadecimal and Base58, then compares the signed bytes, execution metadata and balances in the saved responses.
 
+For the successful run, the verifier expects one recorded simulation and one submission. It checks both transaction references and all request options, including signature verification and preflight. It compares the summary’s `block_time` with both saved `blockTime` values and the expected Unix timestamp (1797898706).
+
 ## Query edgenet
 
 ```sh
 python verify.py --online
 ```
 
-This runs the offline checks first. It then calls only `getGenesisHash`, `getTransaction` and `getBlock` at https://edgenet.solana.com. Both history requests specify finalized commitment and transaction version support through v2. Look for `PASS online` with slot 1906999 and the hexadecimal ID.
+This runs the offline checks first. It then calls only `getGenesisHash`, `getTransaction` and `getBlock` at https://edgenet.solana.com. Both history requests specify finalized commitment and transaction version support through v2. The transaction and block returned by edgenet must both match the saved block time. Look for `PASS online` with slot 1906999 and the hexadecimal ID.
 
 The command exits with a nonzero status if a check fails or the RPC service cannot supply the record. A cluster reset or pruned history can prevent online verification. An offline pass confirms consistency of the saved data. It cannot independently establish network finality.
 
