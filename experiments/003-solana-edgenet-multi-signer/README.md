@@ -127,7 +127,7 @@ An earlier run on the same day used fresh disposable keys and only simulated. It
 
 **Byte comparison.** We compared all 7,664 bytes with the finalized transaction response and with the entry in the finalized block.
 
-**Offline verification.** OpenSSL 3.6.3 accepted both signatures, using our own SPKI encoding and each signer's address as context. It rejected a wrong context and an empty context. The public verifier repeats these checks with Python `cryptography`.
+**Offline verification.** OpenSSL 3.6.3 accepted both signatures, using our own SPKI encoding and each signer's address as context. It rejected each signature under the other signer's address and under an empty context. [openssl/verify-openssl.sh](openssl/verify-openssl.sh) repeats these six checks with the OpenSSL command line only; [openssl/openssl-verification.log](openssl/openssl-verification.log) records its output for OpenSSL 3.6.3 and 4.1.0. The public verifier repeats the checks with Python `cryptography`.
 
 **Latency.** We did not measure confirmation or finality latency reliably, so this report gives no figure.
 

@@ -28,15 +28,25 @@ The verifier performs these checks:
 
 - **Manifest.** It checks the SHA-256 manifest and makes sure no file is missing from it or added to it.
 - **Signers and message.** It derives both typed-signer addresses and reconstructs the transfer message with solders.
-- **Signatures.** It verifies the fee payer's signature with the fee payer's address as context, and the transfer authority's signature with the transfer authority's address as context. It also checks that each signature fails under the other address and under an empty context.
+- **Signatures.** It verifies the fee payer's signature with the fee payer's address as context, and the transfer authority's signature with the transfer authority's address as context. It also checks that each signature fails under the other address and under an empty context, four rejections in all.
 - **Transaction ID.** It recomputes the transaction ID with BLAKE3 over the ASCII domain `solana-tx-message-v1` followed by the message.
 - **Network record.** It compares the signed bytes, the execution metadata (fee 10,000, 150 compute units) and the balances with the saved transaction, block and balance responses.
-- **Negative simulations.** It checks the six saved negative simulations against their files and expected results.
+- **Negative simulations.** It rebuilds the six altered transactions from `transaction.bin` and compares each, byte for byte, with its saved file. The alterations are: one byte XOR 0x01 at offset 100 inside either signature, the last message byte changed, the two entries swapped, and either entry removed. It then checks the saved simulation response.
+- **Metadata and manifest.** It checks the message and wire sizes, the block index and the recorded RPC version. It also requires every manifest path to be a relative regular file inside `evidence/`, with no `..`, no symlink and no duplicate.
 
 The test suite alters, then re-seals, the following in copies of the evidence, and checks that the verifier rejects each change:
 - in the transaction bytes: the message, the version, and each entry's scheme, bump, key and signature;
 - in the metadata: the recipient, the blockhash, the transfer authority and the amount;
-- a negative-simulation record.
+- a negative-simulation record and each negative file;
+- the manifest itself: `..`, absolute and `./` paths, a duplicate entry and a symlinked evidence file.
+
+## Check the signatures with OpenSSL
+
+```sh
+sh openssl/verify-openssl.sh /path/to/openssl
+```
+
+This needs OpenSSL 3.5 or later and no Python. It wraps each raw ML-DSA-44 key in a SubjectPublicKeyInfo (a fixed 22-byte prefix with OID 2.16.840.1.101.3.4.3.17). It takes each signer's 32-byte address from bytes 42–73 and 74–105 of `message.bin` and verifies both signatures with `openssl pkeyutl -verify -rawin`. It also checks that each signature fails under the other address and under an empty context. Look for `PASS openssl: 6/6`. Our output is in [openssl/openssl-verification.log](openssl/openssl-verification.log).
 
 ## Query edgenet
 
@@ -67,6 +77,8 @@ curl -fsS https://edgenet.solana.com -H 'Content-Type: application/json' -d '{"j
 | [block.json](evidence/block.json) | Block metadata and the transaction entry from getBlock |
 | [negative-simulations.json](evidence/negative-simulations.json), [negative/](evidence/negative/) | The six altered transactions and their simulation responses |
 | [SHA256SUMS](evidence/SHA256SUMS) | SHA-256 of every file listed above |
+
+Outside evidence/, [openssl/](openssl/) holds the OpenSSL check script and its recorded output. They are not part of the manifest.
 
 To check for accidental changes to the files, run `(cd evidence && sha256sum -c SHA256SUMS)`. The manifest is distributed through the same channel as the files, so compare copies against a trusted Git revision.
 

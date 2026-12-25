@@ -93,6 +93,43 @@ class Tampered(unittest.TestCase):
                 self.reseal()
                 self.rejects()
 
+    def test_resealed_negative_file_changes(self):
+        for case in verify.NEGATIVE:
+            with self.subTest(case):
+                self.tearDown()
+                self.setUp()
+                name = f"negative/{case}.bin"
+                self.flip(name, 20)
+                # keep the record consistent with the altered file
+                data = (verify.ROOT / name).read_bytes()
+                self.edit_json(
+                    "negative-simulations.json",
+                    lambda d: [n.__setitem__("sha256", sha256(data).hexdigest()) for n in d if n["case"] == case],
+                )
+                self.reseal()
+                self.rejects()
+
+    def test_unsafe_manifest_paths(self):
+        manifest = verify.ROOT / "SHA256SUMS"
+        good = manifest.read_text()
+        first = good.splitlines()[0]
+        digest_, name = first.split("  ", 1)
+        for label, extra in (
+            ("parent", f"{digest_}  ../{name}"),
+            ("absolute", f"{digest_}  /{name}"),
+            ("dot", f"{digest_}  ./{name}"),
+            ("duplicate", first),
+        ):
+            with self.subTest(label):
+                manifest.write_text(good + extra + "\n")
+                self.rejects()
+        manifest.write_text(good)
+        target = verify.ROOT / "message.bin"
+        moved = verify.ROOT / "message.real"
+        target.rename(moved)
+        target.symlink_to(moved.name)
+        self.rejects()
+
     def test_negative_record_change(self):
         self.edit_json(
             "negative-simulations.json",

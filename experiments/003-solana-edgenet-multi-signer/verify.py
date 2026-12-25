@@ -8,7 +8,7 @@ import json
 import sys
 import urllib.request
 from hashlib import sha256
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from blake3 import blake3
 from cryptography.exceptions import InvalidSignature
@@ -23,6 +23,7 @@ GENESIS = "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC"
 TXID = "2c516f02a883232a084c8132fdd8b76b3a8ac90b8d8065aa8852948c1929f237"
 SLOT = 1007431
 BLOCK_TIME = 1798232244
+VERSION_INFO = {"feature-set": 1495167912, "solana-core": "5.0.0-alpha.2"}
 MSG_LEN, PK_LEN, SIG_LEN = 196, 1312, 2420
 ENTRY = 2 + PK_LEN + SIG_LEN
 AMOUNT, FEE = 2000000, 10000
@@ -52,10 +53,31 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def safe_name(name):
+    parts = PurePosixPath(name).parts
+    require(
+        name
+        and not name.startswith("/")
+        and "\\" not in name
+        and all(part not in ("", ".", "..") for part in parts)
+        and PurePosixPath(*parts).as_posix() == name,
+        f"unsafe manifest path {name!r}",
+    )
+    path = ROOT
+    for part in parts:
+        path = path / part
+        require(not path.is_symlink(), f"symlink in manifest path {name!r}")
+    require(path.is_file(), f"not a regular file {name!r}")
+    return path
+
+
 def read_bundle():
+    require(not (ROOT / "SHA256SUMS").is_symlink(), "manifest is a symlink")
     lines = (ROOT / "SHA256SUMS").read_text().splitlines()
+    require(all(len(line.split("  ", 1)) == 2 for line in lines), "manifest format")
     names = [line.split("  ", 1)[1] for line in lines]
-    files = {name: (ROOT / name).read_bytes() for name in names}
+    require(len(names) == len(set(names)), "duplicate manifest entry")
+    files = {name: safe_name(name).read_bytes() for name in names}
     require(
         set(lines) == {digest(c) + "  " + n for n, c in files.items()}
         and {p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*") if p.is_file()}
@@ -104,7 +126,12 @@ def check_wire(w, t):
     # Each entry verifies with its own 32-byte address as the FIPS 204 context.
     MLDSA44PublicKey.from_public_bytes(pk0).verify(sig0, msg, bytes(payer))
     MLDSA44PublicKey.from_public_bytes(pk1).verify(sig1, msg, bytes(authority))
-    for pk, sig, ctx in ((pk0, sig0, bytes(authority)), (pk1, sig1, bytes(payer)), (pk0, sig0, b"")):
+    for pk, sig, ctx in (
+        (pk0, sig0, bytes(authority)),
+        (pk1, sig1, bytes(payer)),
+        (pk0, sig0, b""),
+        (pk1, sig1, b""),
+    ):
         try:
             MLDSA44PublicKey.from_public_bytes(pk).verify(sig, msg, ctx)
         except InvalidSignature:
@@ -120,6 +147,31 @@ def check_wire(w, t):
         "payload hashes",
     )
     return (pk0, sig0), (pk1, sig1)
+
+
+def flip(w, at):
+    b = bytearray(w)
+    b[at] ^= 0x01
+    return bytes(b)
+
+
+def expected_negatives(w):
+    """Rebuild the six altered transactions from the submitted bytes.
+
+    Entry 0 is the fee payer (standard signer), entry 1 the transfer authority
+    (threshold signer). A changed byte is XOR 0x01, at offset 100 inside the
+    signature for the signature cases and at the last message byte otherwise.
+    """
+    m, e0, e1 = w[:MSG_LEN], w[MSG_LEN : MSG_LEN + ENTRY], w[MSG_LEN + ENTRY :]
+    sig = 2 + PK_LEN + 100
+    return {
+        "bad-standard-signature": flip(w, MSG_LEN + sig),
+        "bad-threshold-signature": flip(w, MSG_LEN + ENTRY + sig),
+        "entries-swapped": m + e1 + e0,
+        "message-altered": flip(w, MSG_LEN - 1),
+        "missing-standard": m + e1,
+        "missing-threshold": m + e0,
+    }
 
 
 def check_tx(tx, w):
@@ -154,6 +206,13 @@ def offline():
         "detached artifacts",
     )
     require(t["amount_lamports"] == AMOUNT and t["fee_lamports"] == FEE, "amounts")
+    require(
+        t["message_bytes"] == MSG_LEN
+        and t["wire_bytes"] == len(w) == MSG_LEN + 2 * ENTRY
+        and t["slot"] == SLOT
+        and t["block_time"] == BLOCK_TIME,
+        "transaction metadata",
+    )
     calls = json.loads(files["rpc.json"])
 
     def one(method):
@@ -162,6 +221,7 @@ def offline():
         return xs[0]
 
     require(one("getGenesisHash")["reply"]["result"] == t["genesis"] == GENESIS, "genesis")
+    require(one("getVersion")["reply"]["result"] == t["rpc_version"] == VERSION_INFO, "rpc version")
     require(
         one("getLatestBlockhash")["reply"]["result"]["value"]["blockhash"]
         == t["recent_blockhash"],
@@ -187,6 +247,7 @@ def offline():
     block = json.loads(files["block.json"])
     require(
         tx["slot"] == block["slot"] == t["slot"] == SLOT
+        and block["index"] == 0
         and block["blockhash"] == t["blockhash"]
         and tx["blockTime"] == block["blockTime"] == t["block_time"] == BLOCK_TIME,
         "block metadata",
@@ -209,9 +270,21 @@ def offline():
         )
     negatives = json.loads(files["negative-simulations.json"])
     require({n["case"] for n in negatives} == set(NEGATIVE), "negative cases")
+    rebuilt = expected_negatives(w)
     for n in negatives:
         b = files[n["file"]]
-        require(digest(b) == n["sha256"] and n["params"][1]["sigVerify"] is True, "negative file")
+        require(
+            n["file"] == f"negative/{n['case']}.bin" and b == rebuilt[n["case"]],
+            f"negative {n['case']} differs from the rebuilt alteration",
+        )
+        require(
+            digest(b) == n["sha256"]
+            and n["bytes"] == len(b)
+            and n["params"][0] == "@negative"
+            and n["params"][1]["sigVerify"] is True
+            and n["params"][1]["replaceRecentBlockhash"] is False,
+            "negative file",
+        )
         want, reply = NEGATIVE[n["case"]], n["reply"]
         if isinstance(want, str):
             require(reply["result"]["value"]["err"] == want, f"negative {n['case']}")
