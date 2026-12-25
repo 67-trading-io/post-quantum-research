@@ -1,0 +1,21 @@
+OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)
+context fee payer          59188f98ba15a314d7cef5a4f1a9e0bc797b728f06907e249c3038a3debf3c44
+context transfer authority bd101b2d9568b1a4c9c9465e9d7603472ff1df72b010d080e17e9c8a47cb00e8
+PASS fee payer signature, own address as context: accept
+PASS transfer authority signature, own address: accept
+PASS fee payer signature, other signer's address: reject
+PASS transfer authority signature, other signer's address: reject
+PASS fee payer signature, empty context: reject
+PASS transfer authority signature, empty context: reject
+PASS openssl: 6/6
+
+OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)
+context fee payer          59188f98ba15a314d7cef5a4f1a9e0bc797b728f06907e249c3038a3debf3c44
+context transfer authority bd101b2d9568b1a4c9c9465e9d7603472ff1df72b010d080e17e9c8a47cb00e8
+PASS fee payer signature, own address as context: accept
+PASS transfer authority signature, own address: accept
+PASS fee payer signature, other signer's address: reject
+PASS transfer authority signature, other signer's address: reject
+PASS fee payer signature, empty context: reject
+PASS transfer authority signature, empty context: reject
+PASS openssl: 6/6

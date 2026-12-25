@@ -1,0 +1,224 @@
+[
+ {
+  "case": "bad-standard-signature",
+  "file": "negative/bad-standard-signature.bin",
+  "bytes": 7664,
+  "sha256": "47397393a1e82bb521f1c71e7adb5d25d5b470311507c5f15ceff2646d2b9ea5",
+  "params": [
+   "@negative",
+   {
+    "encoding": "base64",
+    "sigVerify": true,
+    "replaceRecentBlockhash": false,
+    "commitment": "confirmed"
+   }
+  ],
+  "reply": {
+   "jsonrpc": "2.0",
+   "result": {
+    "context": {
+     "apiVersion": "5.0.0-alpha.2",
+     "slot": 1007426
+    },
+    "value": {
+     "accounts": null,
+     "err": "SignatureFailure",
+     "fee": null,
+     "innerInstructions": null,
+     "loadedAccountsDataSize": 0,
+     "loadedAddresses": {
+      "readonly": [],
+      "writable": []
+     },
+     "logs": [],
+     "postBalances": null,
+     "postTokenBalances": null,
+     "preBalances": null,
+     "preTokenBalances": null,
+     "replacementBlockhash": null,
+     "returnData": null,
+     "unitsConsumed": 0
+    }
+   },
+   "id": 1
+  }
+ },
+ {
+  "case": "bad-threshold-signature",
+  "file": "negative/bad-threshold-signature.bin",
+  "bytes": 7664,
+  "sha256": "288c8532cb6259c548be82a6411800c6f14857468fb2ac299ca3b5d4b0c6e00d",
+  "params": [
+   "@negative",
+   {
+    "encoding": "base64",
+    "sigVerify": true,
+    "replaceRecentBlockhash": false,
+    "commitment": "confirmed"
+   }
+  ],
+  "reply": {
+   "jsonrpc": "2.0",
+   "result": {
+    "context": {
+     "apiVersion": "5.0.0-alpha.2",
+     "slot": 1007427
+    },
+    "value": {
+     "accounts": null,
+     "err": "SignatureFailure",
+     "fee": null,
+     "innerInstructions": null,
+     "loadedAccountsDataSize": 0,
+     "loadedAddresses": {
+      "readonly": [],
+      "writable": []
+     },
+     "logs": [],
+     "postBalances": null,
+     "postTokenBalances": null,
+     "preBalances": null,
+     "preTokenBalances": null,
+     "replacementBlockhash": null,
+     "returnData": null,
+     "unitsConsumed": 0
+    }
+   },
+   "id": 1
+  }
+ },
+ {
+  "case": "entries-swapped",
+  "file": "negative/entries-swapped.bin",
+  "bytes": 7664,
+  "sha256": "3df49e6937b146741c03626505276d03c7495ecdb3cffd664725f2d641919599",
+  "params": [
+   "@negative",
+   {
+    "encoding": "base64",
+    "sigVerify": true,
+    "replaceRecentBlockhash": false,
+    "commitment": "confirmed"
+   }
+  ],
+  "reply": {
+   "jsonrpc": "2.0",
+   "result": {
+    "context": {
+     "apiVersion": "5.0.0-alpha.2",
+     "slot": 1007428
+    },
+    "value": {
+     "accounts": null,
+     "err": "SignatureFailure",
+     "fee": null,
+     "innerInstructions": null,
+     "loadedAccountsDataSize": 0,
+     "loadedAddresses": {
+      "readonly": [],
+      "writable": []
+     },
+     "logs": [],
+     "postBalances": null,
+     "postTokenBalances": null,
+     "preBalances": null,
+     "preTokenBalances": null,
+     "replacementBlockhash": null,
+     "returnData": null,
+     "unitsConsumed": 0
+    }
+   },
+   "id": 1
+  }
+ },
+ {
+  "case": "message-altered",
+  "file": "negative/message-altered.bin",
+  "bytes": 7664,
+  "sha256": "331b39c586f2c03b2e34e73fdaa87c467bc66e53e2838457838eac1d0192dc8f",
+  "params": [
+   "@negative",
+   {
+    "encoding": "base64",
+    "sigVerify": true,
+    "replaceRecentBlockhash": false,
+    "commitment": "confirmed"
+   }
+  ],
+  "reply": {
+   "jsonrpc": "2.0",
+   "result": {
+    "context": {
+     "apiVersion": "5.0.0-alpha.2",
+     "slot": 1007428
+    },
+    "value": {
+     "accounts": null,
+     "err": "SignatureFailure",
+     "fee": null,
+     "innerInstructions": null,
+     "loadedAccountsDataSize": 0,
+     "loadedAddresses": {
+      "readonly": [],
+      "writable": []
+     },
+     "logs": [],
+     "postBalances": null,
+     "postTokenBalances": null,
+     "preBalances": null,
+     "preTokenBalances": null,
+     "replacementBlockhash": null,
+     "returnData": null,
+     "unitsConsumed": 0
+    }
+   },
+   "id": 1
+  }
+ },
+ {
+  "case": "missing-standard",
+  "file": "negative/missing-standard.bin",
+  "bytes": 3930,
+  "sha256": "ca6db23172d5fff915d3d7cd49d1e7476cf4d3db25092d33b459d6ed972b85b3",
+  "params": [
+   "@negative",
+   {
+    "encoding": "base64",
+    "sigVerify": true,
+    "replaceRecentBlockhash": false,
+    "commitment": "confirmed"
+   }
+  ],
+  "reply": {
+   "jsonrpc": "2.0",
+   "error": {
+    "code": -32602,
+    "message": "failed to deserialize transaction"
+   },
+   "id": 1
+  }
+ },
+ {
+  "case": "missing-threshold",
+  "file": "negative/missing-threshold.bin",
+  "bytes": 3930,
+  "sha256": "0c468e9fc30b133a4b102765c148b452209931120b82ea3bf858dceef822f980",
+  "params": [
+   "@negative",
+   {
+    "encoding": "base64",
+    "sigVerify": true,
+    "replaceRecentBlockhash": false,
+    "commitment": "confirmed"
+   }
+  ],
+  "reply": {
+   "jsonrpc": "2.0",
+   "error": {
+    "code": -32602,
+    "message": "failed to deserialize transaction"
+   },
+   "id": 1
+  }
+ }
+]

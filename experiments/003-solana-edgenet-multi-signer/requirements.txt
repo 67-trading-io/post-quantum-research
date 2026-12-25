@@ -1,0 +1,7 @@
+blake3==1.0.12
+cffi==2.1.1
+cryptography==50.0.0
+jsonalias==0.1.1
+pycparser==3.12
+solders==0.29.0
+typing_extensions==4.16.0
