@@ -1,0 +1,37 @@
+{
+ "experiment": "67-PQ-EXP-003",
+ "cluster": "https://edgenet.solana.com",
+ "genesis": "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC",
+ "rpc_version": {
+  "feature-set": 1495167912,
+  "solana-core": "5.0.0-alpha.2"
+ },
+ "fee_payer": "6zo1QEZY9XGkAhBF9kC4qKK4Pfeb2AbN7aPpGuD7ThF9",
+ "fee_payer_method": "standard ML-DSA-44 (single key)",
+ "transfer_authority": "Dj2JMgK45NaQWUkSjZBBWzZYf4eknjjvDbWzfv5WyF8B",
+ "transfer_authority_method": "2-of-2 threshold ML-DSA-44 (67 experimental signer)",
+ "destination": "GCaqJopXT7ifajzyVBgZGKK8DEsLPyg2WT5mtm5yKiQj",
+ "amount_lamports": 2000000,
+ "fee_lamports": 10000,
+ "bump_fee_payer": 255,
+ "bump_transfer_authority": 255,
+ "recent_blockhash": "HR5oMXkiYMTQnBvgVZaB1WZL8CRyvDadPK5hykHAtcT5",
+ "returned_id": "2c516f02a883232a084c8132fdd8b76b3a8ac90b8d8065aa8852948c1929f237",
+ "expected_id": "3yzxd9QdeiLXbmNZd6WQdXzuPTSqH4q1DSnATzqhMFBU",
+ "slot": 1007431,
+ "blockhash": "F1cqYuCiNjUFpHo82AeXRXJR3Lr15S3b9hvUxysiTXxg",
+ "block_time": 1798232244,
+ "message_bytes": 196,
+ "wire_bytes": 7664,
+ "message_sha256": "c6197197ee7ff744690a5436ce9a5c583a021589997e9e7bb7b48fbcfac76a09",
+ "wire_sha256": "caba178df948253ab0fc2b9e36bf84806457c50d423769ac05462c0055b7b8c3",
+ "signing": {
+  "dkg_ms": 34.6,
+  "threshold_sign_ms": 267.0,
+  "threshold_candidate_lanes": 12,
+  "threshold_user_sent_bytes": 70348,
+  "standard_keygen_ms": 0.7,
+  "standard_sign_ms": 1.72,
+  "note": "single run on one host; U and S were two processes"
+ }
+}

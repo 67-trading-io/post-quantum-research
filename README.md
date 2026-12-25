@@ -17,6 +17,10 @@ On December 22, 2026, Solana edgenet finalized a native v2 transfer at slot 1,90
 
 The public verifier checks the signature and the recorded transfer. The report explains what evidence we have for the two-party signing process.
 
+On December 25, 2026, Solana edgenet finalized a native v2 transfer at slot 1,007,431 that required two ML-DSA-44 signers. The transfer authority signed with our two-party threshold signer, and the fee payer signed with an ordinary single-key ML-DSA-44 signer. Both are standard ML-DSA-44 signatures in one transaction, with no on-chain program.
+
+[Read the report](experiments/003-solana-edgenet-multi-signer/README.md) · [Verify the signatures](experiments/003-solana-edgenet-multi-signer/VERIFICATION.md) · [Inspect the evidence](experiments/003-solana-edgenet-multi-signer/evidence/) · [View the transaction](https://explorer.solana.com/tx/2c516f02a883232a084c8132fdd8b76b3a8ac90b8d8065aa8852948c1929f237?cluster=edgenet)
+
 ## Research areas
 
 - Threshold ML-DSA-44 signing.
