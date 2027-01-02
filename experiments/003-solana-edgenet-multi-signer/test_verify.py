@@ -138,6 +138,14 @@ class Tampered(unittest.TestCase):
         self.reseal()
         self.rejects()
 
+    def test_negative_cost_units_change(self):
+        self.edit_json(
+            "block.json",
+            lambda d: d["transaction"]["meta"].__setitem__("costUnits", 9999),
+        )
+        self.reseal()
+        self.rejects()
+
 
 if __name__ == "__main__":
     unittest.main()

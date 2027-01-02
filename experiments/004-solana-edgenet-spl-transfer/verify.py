@@ -93,7 +93,8 @@ def check(r):
     reject(key, sig, msg, b"")
     meta = tx["meta"]
     require(tx["version"] == 2 and tx["slot"] == SLOT and meta["err"] is None, "execution")
-    require(meta["fee"] == 5000 and meta["computeUnitsConsumed"] == 105, "fee/CU")
+    require(meta["fee"] == 5000 and meta["computeUnitsConsumed"] == 105
+            and meta["costUnits"] == 1759, "fee/CU")
     check_balances(meta, r)
     status = r["status_rpc"]
     require(status["slot"] == SLOT and status["confirmationStatus"] == "finalized"

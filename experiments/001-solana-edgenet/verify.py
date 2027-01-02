@@ -102,7 +102,10 @@ def check_tx(tx, w):
     )
     m = tx["meta"]
     require(
-        m["err"] is None and m["fee"] == 5000 and m["computeUnitsConsumed"] == 150,
+        m["err"] is None
+        and m["fee"] == 5000
+        and m["computeUnitsConsumed"] == 150
+        and m["costUnits"] == 1481,
         "execution",
     )
     require(

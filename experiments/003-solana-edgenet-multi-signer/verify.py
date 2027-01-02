@@ -183,7 +183,10 @@ def check_tx(tx, w):
     )
     m = tx["meta"]
     require(
-        m["err"] is None and m["fee"] == FEE and m["computeUnitsConsumed"] == 150,
+        m["err"] is None
+        and m["fee"] == FEE
+        and m["computeUnitsConsumed"] == 150
+        and m["costUnits"] == 2501,
         "execution",
     )
     require(m["preBalances"] == PRE and m["postBalances"] == POST, "balances")

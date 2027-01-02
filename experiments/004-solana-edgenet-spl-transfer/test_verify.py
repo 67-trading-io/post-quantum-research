@@ -36,6 +36,11 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(self.r)
 
+    def test_reject_changed_cost_units(self):
+        self.r["transfer_rpc"]["meta"]["costUnits"] = 9999
+        with self.assertRaises(ValueError):
+            check(self.r)
+
     def test_reject_nonfinalized_status(self):
         self.r["status_rpc"]["confirmationStatus"] = "confirmed"
         with self.assertRaises(ValueError):

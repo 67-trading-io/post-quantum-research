@@ -181,6 +181,14 @@ class EvidenceTests(unittest.TestCase):
         self.block["transaction"]["meta"]["fee"] += 1
         self.rejected("execution")
 
+    def test_wrong_cost_units(self):
+        self.block["transaction"]["meta"]["costUnits"] += 1
+        self.rejected("execution")
+
+    def test_wrong_recorded_cost_units(self):
+        self.entry("getTransaction")["reply"]["result"]["meta"]["costUnits"] += 1
+        self.rejected("execution")
+
     def test_manifest_mismatch(self):
         self.block["blockTime"] = 0
         self.rejected("checksum manifest", refresh=False)
